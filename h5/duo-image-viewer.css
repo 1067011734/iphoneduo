@@ -1,7 +1,21 @@
 .duo-viewer {
+  position: relative;
   block-size: var(--duo-viewer-height, 100vh);
   block-size: var(--duo-viewer-height, 100dvh);
   min-inline-size: 0;
+}
+
+.duo-viewer__download-hint {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 16px;
+  transform: translateX(-50%);
+  max-inline-size: calc(100% - 32px);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #181818;
+  color: #fff;
+  pointer-events: none;
 }
 
 .duo-viewer__grid {

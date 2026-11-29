@@ -57,6 +57,7 @@ export function useDuoLayout() {
 | `secondaryPhoto` | 可选。传入第二张图的数据后，组件展示双图，两张图各自使用封面。 |
 | `minWidth`、`minHeight` | 可选。大屏布局门槛，默认分别为 `640` 和 `500`，单位为 CSS px。 |
 | `className` | 可选。添加到外层容器的样式类，可通过 `--duo-viewer-height` 指定可用高度。 |
+| `canDownload` | 可选，默认 `true`。如果宿主 App 或页面策略禁止保存图片，传入 `false`。长按图片时显示「当前无法下载图片」。H5 无法读取系统菜单中的保存结果。 |
 
 组件默认占用整个可用视口高度。如果页面还有固定导航栏，可用 `className` 应用项目样式，并将 `--duo-viewer-height` 设为剩余高度。双图页在宽屏并排，窄屏下可以向下滚动查看第二张图。
 
