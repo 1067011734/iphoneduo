@@ -1,0 +1,275 @@
+:global(*) {
+  box-sizing: border-box;
+}
+
+:global(body) {
+  margin: 0;
+  background: #f2f4ee;
+  color: #192921;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page {
+  max-width: 175px;
+  /* margin-inline: auto; */
+  padding: 24px 20px 32px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #294738;
+}
+
+.mark::before {
+  width: 18px;
+  height: 13px;
+  background: #deedb8;
+  clip-path: polygon(0 100%, 34% 30%, 49% 55%, 68% 0, 100% 100%);
+  content: "";
+}
+
+.dimensions {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: #4c5d52;
+  font-size: 0.8125rem;
+}
+
+.dimensions div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.dimensions dd {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+.content {
+  display: grid;
+  gap: 24px;
+}
+
+.feature {
+  overflow: hidden;
+  border-radius: 24px;
+  background: #203d31;
+  color: #f7faee;
+}
+
+.map {
+  position: relative;
+  height: 176px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 24% 94%, #a4ad65 0%, transparent 56%),
+    radial-gradient(ellipse at 95% 4%, #7d965f 0%, transparent 61%),
+    #385846;
+}
+
+.contours {
+  position: absolute;
+  inset: -62% -30%;
+  transform: rotate(-27deg);
+  background:
+    repeating-radial-gradient(ellipse at 29% 27%, transparent 0 11px, #edf6c64a 12px 13px, transparent 14px 20px),
+    repeating-radial-gradient(ellipse at 88% 78%, transparent 0 17px, #e4efb836 18px 19px, transparent 20px 25px);
+}
+
+.pin {
+  position: absolute;
+  top: 44%;
+  left: 58%;
+  width: 15px;
+  height: 15px;
+  border: 3px solid #faf6da;
+  border-radius: 50%;
+  background: #c65d39;
+  box-shadow: 0 0 0 8px #f9f5d046;
+}
+
+.featureBody {
+  padding: 20px;
+}
+
+.category {
+  margin: 0 0 6px;
+  color: #deedb8;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.feature h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.description {
+  margin: 10px 0 16px;
+  color: #e1e9df;
+  line-height: 1.55;
+}
+
+.featureFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metrics {
+  margin: 0;
+  color: #deedb8;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.metrics span {
+  margin-inline: 3px;
+}
+
+.save,
+.switcher button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save {
+  border: 1px solid #a2b99c;
+  background: transparent;
+  color: #f7faee;
+  white-space: nowrap;
+}
+
+.save[aria-pressed="true"] {
+  border-color: #deedb8;
+  background: #deedb8;
+  color: #203d31;
+}
+
+.save:focus-visible,
+.switcher button:focus-visible {
+  outline: 2px solid #c65d39;
+  outline-offset: 3px;
+}
+
+.details {
+  min-width: 0;
+}
+
+.switcher {
+  display: flex;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e0e7db;
+}
+
+.switcher button {
+  min-width: 66px;
+  border: 0;
+  background: transparent;
+  color: #375245;
+}
+
+.switcher button[aria-pressed="true"] {
+  background: #294738;
+  color: #f7faee;
+}
+
+.details h2 {
+  margin: 16px 0 10px;
+  font-size: 1.25rem;
+}
+
+.stops {
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #dce4d8;
+  border-radius: 18px;
+  background: #fcfdf9;
+  list-style: none;
+}
+
+.stops li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+}
+
+.stops li + li {
+  border-top: 1px solid #e2e8df;
+}
+
+.stopDot {
+  width: 8px;
+  height: 8px;
+  border: 2px solid #617d51;
+  border-radius: 50%;
+  background: #deedb8;
+}
+
+.stops h3 {
+  margin: 0 0 3px;
+  font-size: 1rem;
+}
+
+.stops p,
+.distance {
+  margin: 0;
+  color: #4c5d52;
+  font-size: 0.875rem;
+}
+
+.distance {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) and (min-height: 500px) {
+  .page {
+    max-width: 920px;
+    padding-inline: 28px;
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

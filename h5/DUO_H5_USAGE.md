@@ -29,7 +29,8 @@ export function useDuoLayout() {
 
 | 视口示例 | `screenMode` | `imageType` |
 | --- | --- | --- |
-| `382 × 600`，Duo 外屏 | `'compact'` | `'cover'` |
+| `382 × 580`，Duo 外屏竖向 | `'compact'` | `'cover'` |
+| `594 × 368`，Duo 外屏横向 | `'compact'` | `'cover'` |
 | `669 × 890`，Duo 展开竖屏 | `'large'` | `'cover'` |
 | `951 × 610`，Duo 展开横屏 | `'large'` | `'duo'` |
 | `385 × 600`，Duo 系统分屏中的窄窗口 | `'compact'` | `'cover'` |
@@ -120,9 +121,12 @@ const imageUrl = sources[0];
 
 将浏览器视口调整为以下宽高，检查显示结果。完整的设备场景见 [H5 适配需求和验收用例](./IPHONE_DUO_H5_PRD.md#验收用例)。
 
+Duo 外屏的两组尺寸来自 Xcode Device Hub 模拟器中 Safari 的视口读数。工具栏收起时，外屏竖向视口高度可达 `618px`，横向可达 `406px`。 [WebKit 的 Safari 27.1 视口尺寸表](https://webkit.org/blog/18486/#viewport-sizes)
+
 | 示例宽高（CSS px） | 单图页 | 双图页 |
 | --- | --- | --- |
-| `382 × 600`，Duo 外屏 | 封面 | 上下单列 |
+| `382 × 580`，Duo 合上，外屏竖向 | 封面 | 上下单列 |
+| `594 × 368`，Duo 合上，外屏横向 | 封面 | 上下单列 |
 | `844 × 390`，普通手机横置 | 封面 | 上下单列 |
 | `669 × 890`，Duo 展开竖向 | 封面 | 左右两列 |
 | `951 × 610`，Duo 展开横向 | 横图或封面 | 左右两列 |
