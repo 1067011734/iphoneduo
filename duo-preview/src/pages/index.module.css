@@ -10,8 +10,8 @@
 }
 
 .page {
-  max-width: 175px;
-  /* margin-inline: auto; */
+  /* max-width: 175px; */
+  margin-inline: auto;
   padding: 24px 20px 32px;
 }
 
