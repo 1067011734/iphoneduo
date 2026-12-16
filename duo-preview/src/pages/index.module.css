@@ -24,6 +24,14 @@
   margin-bottom: 20px;
 }
 
+.headerTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+  color: #294738;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -180,6 +188,7 @@
   color: #203d31;
 }
 
+.headerTools button:focus-visible,
 .save:focus-visible,
 .switcher button:focus-visible {
   outline: 2px solid #c65d39;

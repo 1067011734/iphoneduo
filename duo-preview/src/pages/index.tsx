@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { BackgroundMusic } from '@/components/BackgroundMusic';
+
 import styles from './index.module.css';
+
+const musicUrl = new URL('../assets/weekend-theme.mp4', import.meta.url).href;
 
 const sections = {
   route: {
@@ -62,16 +66,43 @@ export default function HomePage() {
           <span className={styles.mark} aria-hidden="true" />
           山间周末
         </span>
-        <dl className={styles.dimensions}>
-          <div>
-            <dt>视口</dt>
-            <dd>{viewport}</dd>
-          </div>
-          <div>
-            <dt>容器</dt>
-            <dd>{container}</dd>
-          </div>
-        </dl>
+        <div className={styles.headerTools}>
+          <dl className={styles.dimensions}>
+            <div>
+              <dt>视口</dt>
+              <dd>{viewport}</dd>
+            </div>
+            <div>
+              <dt>容器</dt>
+              <dd>{container}</dd>
+            </div>
+          </dl>
+          <BackgroundMusic src={musicUrl}>
+            {({ isPlaying }) => (
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 15V5.5l8-1.8v9.5" />
+                <ellipse cx="5.65" cy="15" rx="2.35" ry="1.8" />
+                <ellipse cx="13.65" cy="13.2" rx="2.35" ry="1.8" />
+                {!isPlaying && (
+                  <>
+                    <path d="m3 3 14 14" stroke="#f2f4ee" strokeWidth="4" />
+                    <path d="m3 3 14 14" />
+                  </>
+                )}
+              </svg>
+            )}
+          </BackgroundMusic>
+        </div>
       </header>
 
       <div className={styles.content}>
