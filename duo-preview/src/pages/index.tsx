@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { BackgroundMusic } from '@/components/BackgroundMusic';
+import { TextUnderline } from '@/components/TextUnderline';
 
 import styles from './index.module.css';
 
-const musicUrl = new URL('../assets/weekend-theme.mp4', import.meta.url).href;
+const musicUrl = 'https://media.w3.org/2010/07/bunny/04-Death_Becomes_Fur.mp4';
 
 const sections = {
   route: {
@@ -113,7 +114,7 @@ export default function HomePage() {
           </div>
           <div className={styles.featureBody}>
             <p className={styles.category}>湖畔徒步</p>
-            <h1>松岭环湖线</h1>
+            <h1>松岭<TextUnderline>环湖线</TextUnderline></h1>
             <p className={styles.description}>穿过杉林，沿着湖岸走到山脊上的观景台。</p>
             <div className={styles.featureFooter}>
               <p className={styles.metrics}>4.2 km <span aria-hidden="true">·</span> 约 90 分钟</p>

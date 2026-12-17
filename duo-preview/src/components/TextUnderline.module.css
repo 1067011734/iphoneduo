@@ -1,0 +1,44 @@
+.underline {
+  --text-underline-height: 0.34em;
+  --half-band-height: calc(var(--text-underline-height) / 2);
+  --text-underline-left-radius: var(--half-band-height);
+  --text-underline-right-radius: var(--half-band-height);
+  --text-underline-left-extend: 0.04em;
+  --text-underline-right-extend: 0.04em;
+  --text-underline-gradient: linear-gradient(90deg, #6093ff, #b4a0ff);
+  --text-underline-opacity: 0.84;
+  --text-underline-offset-y: 0.02em;
+
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  isolation: isolate;
+}
+
+.underline::after {
+  --left-radius: min(var(--text-underline-left-radius), var(--half-band-height));
+  --right-radius: min(var(--text-underline-right-radius), var(--half-band-height));
+
+  position: absolute;
+  z-index: -1;
+  right: calc(-1 * var(--text-underline-right-extend));
+  bottom: calc(-1 * var(--text-underline-offset-y));
+  left: calc(-1 * var(--text-underline-left-extend));
+  height: var(--text-underline-height);
+  border-radius: var(--left-radius) var(--right-radius) var(--right-radius) var(--left-radius);
+  background: var(--text-underline-gradient);
+  opacity: var(--text-underline-opacity);
+  pointer-events: none;
+  content: '';
+}
+
+@media (forced-colors: active) {
+  .underline {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+
+  .underline::after {
+    content: none;
+  }
+}
