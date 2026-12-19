@@ -190,9 +190,77 @@
 
 .headerTools button:focus-visible,
 .save:focus-visible,
+.avatars button:focus-visible,
 .switcher button:focus-visible {
   outline: 2px solid #c65d39;
   outline-offset: 3px;
+}
+
+.companions {
+  padding: 14px 14px 16px;
+  border-top: 1px solid #f7faee24;
+  background: #f7faee0a;
+}
+
+.companions h2 {
+  margin: 0 6px 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* 让气泡暂时借用标题行，保留高度，避免只露出半个标题。 */
+.companions:has(.avatars button[aria-describedby]) h2 {
+  opacity: 0;
+}
+
+.avatars {
+  display: flex;
+  gap: 4px;
+}
+
+.avatars > * {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  place-items: center;
+}
+
+.avatars button {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avatars span {
+  width: 100%;
+  max-width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #f7faee33;
+}
+
+.portrait {
+  background: #e0e7db url('../assets/trail-avatars.svg') no-repeat 0 50% / 900% 100%;
+}
+
+.defaultAvatar {
+  background:
+    radial-gradient(circle at 50% 36%, #829e90 17%, transparent 19%),
+    radial-gradient(ellipse 29% 24% at 50% 81%, #829e90 94%, transparent 100%),
+    #dce9df;
+}
+
+.avatars button:active span {
+  transform: scale(0.94);
+}
+
+.avatars button[aria-describedby] span {
+  box-shadow: 0 0 0 1.5px #deedb8;
 }
 
 .details {

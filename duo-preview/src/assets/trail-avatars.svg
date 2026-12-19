@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 576 64" width="576" height="64" stroke-linecap="round">
+  <defs>
+    <rect id="tile" width="64" height="64"/>
+    <g id="hiker">
+      <path fill="currentColor" d="M6 64q2-13 26-13t26 13"/>
+      <path d="M26 46h12v7q-6 8-12 0zM14 28Q14 10 32 10t18 18v4c7-3 7 9-1 9q-4 11-17 11T15 41c-8 0-8-12-1-9z"/>
+      <path stroke="#f16152" stroke-opacity=".46" stroke-width="4" d="M19 39h4m18 0h4"/>
+    </g>
+    <g id="eyes" fill="#2c2123">
+      <circle cx="24" cy="33" r="2.2"/>
+      <circle cx="40" cy="33" r="2.2"/>
+    </g>
+    <path id="smile" d="M28 42q4 4 8 0" fill="none" stroke="#542c2a" stroke-width="2.4"/>
+    <g id="glasses" stroke="#322736" stroke-width="2.4" fill="none">
+      <circle cx="23" cy="33" r="7"/>
+      <circle cx="41" cy="33" r="7"/>
+      <path d="M30 32h4"/>
+    </g>
+    <path id="peak" fill="#fffcd8" d="M24 18l6-8 4 5 3-3 4 6z"/>
+  </defs>
+  <g>
+    <use xlink:href="#tile" fill="#ffd78c"/>
+    <rect x="9" y="10" width="46" height="48" rx="17" fill="#452a27"/>
+    <use xlink:href="#hiker" fill="#ffdbb3" color="#20887a"/>
+    <use xlink:href="#eyes"/>
+    <use xlink:href="#smile"/>
+    <path fill="#ed5934" d="M11 24Q11 4 32 4t21 20z"/>
+    <path fill="#b83728" d="M10 24q17-7 43-2l4 4q-33-2-49 3z"/>
+    <use xlink:href="#peak"/>
+  </g>
+  <g transform="translate(64)">
+    <use xlink:href="#tile" fill="#bde5fc"/>
+    <use xlink:href="#hiker" fill="#e8a06b" color="#16514c"/>
+    <path fill="#2c2123" d="M13 33C3 21 15 5 26 7Q38-2 48 10q13 4 3 23l-8-12q-4 6-10 6l2-7q-8 8-16 6z"/>
+    <use xlink:href="#eyes"/>
+    <use xlink:href="#glasses"/>
+    <use xlink:href="#smile"/>
+  </g>
+  <g transform="translate(128)">
+    <use xlink:href="#tile" fill="#ffc2a4"/>
+    <path fill="#953e23" d="M7 61l4-37h42l4 37z"/>
+    <use xlink:href="#hiker" fill="#ffe1bd" color="#4762ab"/>
+    <path d="M20 34q4-6 8 0m8 0q4-6 8 0" fill="none" stroke="#37252b" stroke-width="2.8"/>
+    <path fill="#a63e32" d="M26 41h12q-6 12-12 0"/>
+    <path fill="#227f71" d="M10 26Q11 6 32 6t22 20z"/>
+    <circle cx="32" cy="6" r="6" fill="#fff3db"/>
+    <rect x="9" y="18" width="46" height="9" rx="4" fill="#45b599"/>
+  </g>
+  <g transform="translate(192)">
+    <use xlink:href="#tile" fill="#c0edd9"/>
+    <use xlink:href="#hiker" fill="#d58d5c" color="#ef682e"/>
+    <path fill="#49302b" d="M13 28q0 30 19 27 19 2 19-27l-6 11q-13-3-26 0z"/>
+    <path d="M28 43q4 4 8 0" fill="none" stroke="#fff5d8" stroke-width="2.4"/>
+    <path fill="#e5b446" d="M8 24l8-15q16-6 32 0l8 15z"/>
+    <path stroke="#99672c" stroke-width="6" d="M15 19h34"/>
+    <path d="M6 25h52" stroke="#ffda75" stroke-width="7"/>
+    <use xlink:href="#eyes"/>
+  </g>
+  <g transform="translate(256)">
+    <use xlink:href="#tile" fill="#d9d0ff"/>
+    <circle cx="32" cy="28" r="22" fill="#362940"/>
+    <circle cx="46" cy="9" r="10" fill="#362940"/>
+    <use xlink:href="#hiker" fill="#ffcca0" color="#ad4c70"/>
+    <use xlink:href="#eyes"/>
+    <use xlink:href="#smile"/>
+    <path fill="#362940" d="M13 34V18q17-21 38 0v16q-12-7-14-16-6 8-24 11z"/>
+    <path d="M14 21q16-15 36-2" fill="none" stroke="#f58b89" stroke-width="5"/>
+  </g>
+  <g transform="translate(320)">
+    <use xlink:href="#tile" fill="#ffdf9e"/>
+    <use xlink:href="#hiker" fill="#f1ad76" color="#a3432c"/>
+    <use xlink:href="#smile"/>
+    <path fill="#23283b" d="M13 29q19-3 38 0l-2 8q-10 8-15-4h-4q-5 12-15 4z"/>
+    <path stroke="#90bbda" stroke-width="2.3" d="M22 31l-3 3m23-3-3 3"/>
+    <path fill="#35589c" d="M11 24Q11 5 32 5t21 19z"/>
+    <path d="M13 23q20-2 42 2" fill="none" stroke="#203a70" stroke-width="6"/>
+    <use xlink:href="#peak"/>
+  </g>
+  <g transform="translate(384)">
+    <use xlink:href="#tile" fill="#a7dcdf"/>
+    <g fill="#302022">
+      <circle cx="17" cy="22" r="14"/>
+      <circle cx="32" cy="16" r="15"/>
+      <circle cx="47" cy="22" r="14"/>
+    </g>
+    <use xlink:href="#hiker" fill="#ae6447" color="#ffbc38"/>
+    <path fill="#302022" d="M10 28L17 9l25-1 12 20q-6 2-10-4-6 5-12-1-8 7-13 0z"/>
+    <use xlink:href="#eyes"/>
+    <path fill="#fff6e2" d="M26 41h12q-6 11-12 0"/>
+    <circle cx="13" cy="41" r="3" fill="#ffcf52"/>
+    <circle cx="51" cy="41" r="3" fill="#ffcf52"/>
+  </g>
+  <g transform="translate(448)">
+    <use xlink:href="#tile" fill="#ffd3cd"/>
+    <use xlink:href="#hiker" fill="#fbd6aa" color="#468469"/>
+    <use xlink:href="#eyes"/>
+    <use xlink:href="#smile"/>
+    <path fill="#a04528" d="M13 33Q3 11 20 11l-2-7 11 3 4-5 3 5q22-1 15 26l-8-12q-17 7-23 1z"/>
+    <use xlink:href="#glasses"/>
+    <path d="M18 51q14 7 28 0" stroke="#e96d3c" stroke-width="8" fill="none"/>
+  </g>
+  <g transform="translate(512)">
+    <use xlink:href="#tile" fill="#cee1fa"/>
+    <path fill="#342833" d="M7 49l5-30h40l5 30q-4 12-25 1-21 11-25-1"/>
+    <use xlink:href="#hiker" fill="#f8bd8f" color="#66559c"/>
+    <path fill="#342833" d="M13 25l1 11 6-10h24l6 10 1-11z"/>
+    <path fill="#efa929" d="M10 23l6-14q16-6 32 0l6 14z"/>
+    <path d="M8 24q24-5 48 0" stroke="#ffce4f" stroke-width="8" fill="none"/>
+    <circle cx="24" cy="33" r="2.2" fill="#2c2123"/>
+    <path d="M37 34l7-2" stroke="#2c2123" stroke-width="2.6"/>
+    <use xlink:href="#smile"/>
+  </g>
+</svg>

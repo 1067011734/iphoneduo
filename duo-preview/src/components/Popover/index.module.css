@@ -1,0 +1,40 @@
+.bubble {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff;
+  color: #24262d;
+  box-shadow: 0 3px 12px rgb(15 26 51 / 14%);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: var(--arrow-x);
+  width: 12px;
+  height: 7px;
+  transform: translateX(-50%);
+  background: inherit;
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.bubble[data-placement='bottom'] .arrow {
+  top: auto;
+  bottom: calc(100% - 1px);
+  transform: translateX(-50%) rotate(180deg);
+}

@@ -33,10 +33,8 @@ const defaultIconStyle: React.CSSProperties = {
 
 export function BackgroundMusic(props: React.ComponentProps<typeof BackgroundMusicPlayer>) {
   // A different source or download mode starts a new media session.
-  return React.createElement(BackgroundMusicPlayer, {
-    ...props,
-    key: JSON.stringify([props.src, props.lazy ?? false]),
-  });
+  const key = JSON.stringify([props.src, props.lazy ?? false]);
+  return <BackgroundMusicPlayer key={key} {...props} />;
 }
 
 function BackgroundMusicPlayer({
@@ -180,42 +178,39 @@ function BackgroundMusicPlayer({
     }
   }
 
-  const audio = React.createElement('audio', {
-    ref: audioRef,
-    hidden: true,
-    src: mediaUrl || undefined,
-    preload: 'auto',
-    loop: true,
-    onPlay: syncPlayback,
-    onPlaying: syncPlayback,
-    onPause: syncPlayback,
-    onEnded: syncPlayback,
-    onError: () => {
-      setIsPlaying(false);
-      onErrorRef.current?.(audioRef.current?.error ?? new Error('Could not play background audio.'));
-    },
-  });
+  function handleError() {
+    setIsPlaying(false);
+    onErrorRef.current?.(audioRef.current?.error ?? new Error('Could not play background audio.'));
+  }
 
-  if (!mediaUrl) return React.createElement(React.Fragment, null, audio, null);
-
-  const icon = typeof children === 'function'
-    ? children({ isPlaying })
-    : children ?? React.createElement(
-        'span',
-        { 'aria-hidden': true, style: defaultIconStyle },
-        isPlaying ? 'Ⅱ' : '▶',
-      );
-
-  const button = React.createElement(
-    'button',
-    {
-      type: 'button',
-      'aria-label': isPlaying ? '暂停背景音乐' : '播放背景音乐',
-      onClick: togglePlayback,
-      style: { ...buttonStyle, ...style },
-    },
-    icon,
+  return (
+    <>
+      <audio
+        ref={audioRef}
+        hidden
+        src={mediaUrl || undefined}
+        preload="auto"
+        loop
+        onPlay={syncPlayback}
+        onPlaying={syncPlayback}
+        onPause={syncPlayback}
+        onEnded={syncPlayback}
+        onError={handleError}
+      />
+      {mediaUrl && (
+        <button
+          type="button"
+          aria-label={isPlaying ? '暂停背景音乐' : '播放背景音乐'}
+          onClick={togglePlayback}
+          style={{ ...buttonStyle, ...style }}
+        >
+          {typeof children === 'function' ? children({ isPlaying }) : children ?? (
+            <span aria-hidden="true" style={defaultIconStyle}>
+              {isPlaying ? 'Ⅱ' : '▶'}
+            </span>
+          )}
+        </button>
+      )}
+    </>
   );
-
-  return React.createElement(React.Fragment, null, audio, button);
 }

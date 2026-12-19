@@ -1,11 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { BackgroundMusic } from '@/components/BackgroundMusic';
+import { Popover } from '@/components/Popover';
 import { TextUnderline } from '@/components/TextUnderline';
 
 import styles from './index.module.css';
 
 const musicUrl = 'https://media.w3.org/2010/07/bunny/04-Death_Becomes_Fur.mp4';
+
+// 示例数据。null 表示空位，portrait 对应本地头像图中的序号。
+const hikers = [
+  { id: 1, nickname: '一二三四五六七八九十', portrait: 0 },
+  { id: 2, nickname: '阿澈', portrait: 1 },
+  { id: 3, nickname: '一只松果', portrait: 2 },
+  null,
+  { id: 5, nickname: '风从松岭来', portrait: 4 },
+  { id: 6, nickname: '小鹿', portrait: 5 },
+  null,
+  null,
+  { id: 9, nickname: '去山顶看云海', portrait: 8 },
+];
 
 const sections = {
   route: {
@@ -34,6 +48,7 @@ export default function HomePage() {
   const [section, setSection] = useState<Section>('route');
   const [saved, setSaved] = useState(false);
   const pageRef = useRef<HTMLElement>(null);
+  const routeCardRef = useRef<HTMLElement>(null);
   const [viewport, setViewport] = useState('—');
   const [container, setContainer] = useState('—');
 
@@ -107,7 +122,7 @@ export default function HomePage() {
       </header>
 
       <div className={styles.content}>
-        <article className={styles.feature}>
+        <article ref={routeCardRef} className={styles.feature}>
           <div className={styles.map} aria-hidden="true">
             <div className={styles.contours} />
             <span className={styles.pin} />
@@ -129,6 +144,36 @@ export default function HomePage() {
               </button>
             </div>
           </div>
+          <section className={styles.companions}>
+            <h2>同行山友</h2>
+            <Popover boundaryRef={routeCardRef} offset={4}>
+              <div className={styles.avatars} role="group" aria-label="同行山友">
+                {hikers.map((hiker, index) => {
+                  const nickname = hiker?.nickname?.trim();
+                  const portrait = hiker?.portrait;
+                  const avatar = portrait == null ? (
+                    <span className={styles.defaultAvatar} aria-hidden="true" />
+                  ) : (
+                    <span
+                      className={styles.portrait}
+                      aria-hidden="true"
+                      style={{ backgroundPositionX: `${portrait * 12.5}%` }}
+                    />
+                  );
+
+                  if (!hiker || !nickname) {
+                    return <div key={`empty-${index}`} aria-hidden="true">{avatar}</div>;
+                  }
+
+                  return (
+                    <button key={hiker.id} type="button" aria-label={nickname} data-popover={nickname}>
+                      {avatar}
+                    </button>
+                  );
+                })}
+              </div>
+            </Popover>
+          </section>
         </article>
 
         <section className={styles.details} aria-labelledby="section-title">

@@ -1,4 +1,4 @@
-import { createElement, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import styles from './TextUnderline.module.css';
 
@@ -40,5 +40,5 @@ export function TextUnderline({
     '--text-underline-offset-y': cssLength(offsetY),
   } as CSSProperties;
 
-  return createElement('span', { className: styles.underline, style }, children);
+  return <span className={styles.underline} style={style}>{children}</span>;
 }
