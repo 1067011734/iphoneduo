@@ -43,13 +43,25 @@ function BackgroundMusicPlayer({
   src,
   lazy = false,
   isOpen = true,
+  pauseOnBackground = true,
   children,
   style,
   onError,
 }: {
+  /** 背景音乐文件地址（必填），例如带音轨的 MP4 文件地址。更换地址会重置播放进度。 */
   src: string;
+  /**
+   * 是否等文件下载完成后再显示播放图标并允许播放。默认 `false`，立即显示图标。
+   * 开启后会立即下载完整文件，跨域资源需支持 CORS。
+   */
   lazy?: boolean;
+  /**
+   * 是否在初始化时尝试自动播放。默认 `true`。若被 WebView 拦截，用户可点击图标播放。
+   * 仅设置初始状态，后续修改此属性不会切换播放状态。
+   */
   isOpen?: boolean;
+  /** 是否在页面进入后台时自动暂停。默认 `true`，返回前台后需点击图标从原进度续播。 */
+  pauseOnBackground?: boolean;
   children?: React.ReactNode | ((state: { isPlaying: boolean }) => React.ReactNode);
   style?: React.CSSProperties;
   onError?: (error: unknown) => void;
@@ -110,6 +122,35 @@ function BackgroundMusicPlayer({
     setIsPlaying(!audio.paused && !audio.ended);
   }, []);
 
+  const pausePlayback = React.useCallback(() => {
+    // Cancel pending autoplay even when the lazy download is still in progress.
+    skipAutoplay.current = true;
+    const audio = audioRef.current;
+    if (audio && !audio.paused) audio.pause();
+    setIsPlaying(false);
+  }, []);
+
+  const syncPlayback = React.useCallback(() => {
+    if (pauseOnBackground && document.hidden) {
+      pausePlayback();
+      return;
+    }
+    const audio = audioRef.current;
+    if (audio) setIsPlaying(!audio.paused && !audio.ended);
+  }, [pauseOnBackground, pausePlayback]);
+
+  React.useEffect(() => {
+    if (!pauseOnBackground) return;
+
+    syncPlayback();
+    document.addEventListener('visibilitychange', syncPlayback);
+    window.addEventListener('pagehide', pausePlayback);
+    return () => {
+      document.removeEventListener('visibilitychange', syncPlayback);
+      window.removeEventListener('pagehide', pausePlayback);
+    };
+  }, [pauseOnBackground, pausePlayback, syncPlayback]);
+
   React.useEffect(() => {
     const audio = audioRef.current;
     if (!mediaUrl || !audio) return;
@@ -131,18 +172,12 @@ function BackgroundMusicPlayer({
     const audio = audioRef.current;
     if (!audio) return;
 
-    skipAutoplay.current = true;
     if (audio.paused) {
+      skipAutoplay.current = true;
       requestPlay(audio);
     } else {
-      audio.pause();
-      setIsPlaying(false);
+      pausePlayback();
     }
-  }
-
-  function syncPlayback() {
-    const audio = audioRef.current;
-    if (audio) setIsPlaying(!audio.paused && !audio.ended);
   }
 
   const audio = React.createElement('audio', {
