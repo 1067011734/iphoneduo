@@ -8,94 +8,91 @@ import styles from './index.module.css';
 
 const musicUrl = 'https://media.w3.org/2010/07/bunny/04-Death_Becomes_Fur.mp4';
 
-// 用本地数据演示两位助力好友，其余头像位由页面补齐。
-const friends = [
-  { id: 1, nickname: '一二三四五六七八九十', portrait: 0 },
-  { id: 2, nickname: '阿澈', portrait: 1 },
+const users = [
+  { id: 1, nickname: '这是一个长昵称示例', background: '#c5e8e2', color: '#3f8f82' },
+  { id: 2, nickname: '示例昵称', background: '#d5e2ff', color: '#587ad9' },
 ];
 
-function InviteFriends() {
+function AvatarList() {
   const cardRef = useRef<HTMLElement>(null);
-  const [showRules, setShowRules] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   return (
-    <div className={styles.inviteBanner}>
-      <section ref={cardRef} className={styles.inviteCard} aria-labelledby="invite-title">
-        <div className={styles.inviteHeading}>
-          <h2 id="invite-title">邀好友助力</h2>
-          <button
-            type="button"
-            aria-expanded={showRules}
-            aria-controls="invite-rules"
-            onClick={() => setShowRules((value) => !value)}
-          >
-            规则详情
-          </button>
-        </div>
-        <p className={styles.reward}>
-          <span>已有{friends.length}位好友助力</span>
-          <span>得<strong>500积分</strong></span>
-        </p>
-        <Popover
-          boundaryRef={cardRef}
-          offset={4}
-          maxLength={7}
-          autoHide
-          duration={3000}
-          className={styles.nicknameBubble}
-          contentClassName={styles.nicknameText}
+    <section
+      ref={cardRef}
+      aria-labelledby="avatar-title"
+      style={{ maxWidth: 420, margin: '0 auto 24px', padding: 16, borderRadius: 18, background: '#fff' }}
+    >
+      <div className={styles.featureFooter}>
+        <h2 id="avatar-title" style={{ margin: 0, fontSize: 16 }}>点击头像查看昵称</h2>
+        <button
+          type="button"
+          className={styles.distance}
+          style={{ background: 'none', border: 0, padding: '8px 0', cursor: 'pointer' }}
+          aria-expanded={showHelp}
+          aria-controls="avatar-help"
+          onClick={() => setShowHelp((value) => !value)}
         >
-          <div className={styles.avatars} role="group" aria-label="助力好友">
-            {Array.from({ length: 9 }, (_, index) => {
-              const friend = friends[index];
-              const nickname = friend?.nickname?.trim();
-              const avatar = friend?.portrait == null ? (
-                <span className={styles.defaultAvatar} aria-hidden="true" />
-              ) : (
-                <span
-                  className={styles.portrait}
-                  aria-hidden="true"
-                  style={{ backgroundPositionX: `${friend.portrait * 12.5}%` }}
-                />
-              );
-
-              if (!nickname) {
-                return <div key={`empty-${index}`} aria-hidden="true">{avatar}</div>;
-              }
+          {showHelp ? '收起' : '说明'}
+        </button>
+      </div>
+      <Popover
+        boundaryRef={cardRef}
+        offset={4}
+        maxLength={7}
+        autoHide
+        duration={3000}
+        className={styles.nicknameBubble}
+        contentClassName={styles.nicknameText}
+      >
+        <div className={styles.avatars} role="group" aria-label="头像列表">
+          {Array.from({ length: 9 }, (_, index) => {
+            const user = users[index];
+            const nickname = user?.nickname?.trim();
+            if (!nickname) {
               return (
-                <button key={friend.id} type="button" aria-label={nickname} data-popover={nickname}>
-                  {avatar}
-                </button>
+                <div key={`empty-${index}`} aria-hidden="true">
+                  <span className={styles.defaultAvatar} />
+                </div>
               );
-            })}
-          </div>
-        </Popover>
-        <p className={styles.inviteNote}>好友扫码首次生成年报视为助力，积分将于1月20日发放</p>
-        <p id="invite-rules" className={styles.inviteRules} hidden={!showRules}>
-          每位好友首次生成年报时计入一次助力。点击已助力好友的头像，可查看昵称。
-        </p>
-      </section>
-    </div>
+            }
+            return (
+              <button key={user.id} type="button" aria-label={nickname} data-popover={nickname}>
+                <span style={{ background: user.background, color: user.color }} aria-hidden="true">
+                  <svg viewBox="0 0 36 36" width="100%" height="100%" fill="currentColor">
+                    <circle cx="18" cy="13" r="5.5" />
+                    <path d="M8 28a10 8 0 0 1 20 0c-4 4-16 4-20 0" />
+                  </svg>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Popover>
+      <p id="avatar-help" className={styles.distance} hidden={!showHelp}>
+        点击彩色头像查看昵称，再点一次即可收起。空位没有昵称。
+      </p>
+    </section>
   );
 }
 
 const sections = {
   route: {
     label: '路线',
-    title: '沿途三站',
+    title: '路线示例',
     items: [
-      { name: '杉林入口', detail: '沿着林间栈道出发', distance: '0 km' },
-      { name: '镜湖湖畔', detail: '在湖边停一会儿', distance: '1.8 km' },
-      { name: '松岭观景台', detail: '走过最后一段缓坡', distance: '4.2 km' },
+      { name: '起点', detail: '从入口出发', distance: '0 km' },
+      { name: '中途站', detail: '在休息区稍作停留', distance: '1 km' },
+      { name: '终点', detail: '到达出口', distance: '2 km' },
     ],
   },
   prep: {
     label: '行前',
-    title: '出发前准备',
+    title: '行前清单',
     items: [
-      { name: '带上饮水', detail: '途中补给点较少' },
-      { name: '穿防滑鞋', detail: '湖边木栈道容易潮湿' },
-      { name: '留意返程时间', detail: '把下山时间也算进去' },
+      { name: '天气', detail: '查看天气预报' },
+      { name: '物品', detail: '备好饮用水' },
+      { name: '时间', detail: '提前安排返程' },
     ],
   },
 } as const;
@@ -137,7 +134,7 @@ export default function HomePage() {
       <header className={styles.header}>
         <span className={styles.brand}>
           <span className={styles.mark} aria-hidden="true" />
-          山间周末
+          示例页面
         </span>
         <div className={styles.headerTools}>
           <dl className={styles.dimensions}>
@@ -178,7 +175,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <InviteFriends />
+      <AvatarList />
 
       <div className={styles.content}>
         <article className={styles.feature}>
@@ -187,11 +184,11 @@ export default function HomePage() {
             <span className={styles.pin} />
           </div>
           <div className={styles.featureBody}>
-            <p className={styles.category}>湖畔徒步</p>
-            <h1>松岭<TextUnderline>环湖线</TextUnderline></h1>
-            <p className={styles.description}>穿过杉林，沿着湖岸走到山脊上的观景台。</p>
+            <p className={styles.category}>步行路线</p>
+            <h1>示例<TextUnderline>路线</TextUnderline></h1>
+            <p className={styles.description}>从起点出发，经过中途站后到达终点。</p>
             <div className={styles.featureFooter}>
-              <p className={styles.metrics}>4.2 km <span aria-hidden="true">·</span> 约 90 分钟</p>
+              <p className={styles.metrics}>2 km <span aria-hidden="true">·</span> 约 30 分钟</p>
               <button
                 className={styles.save}
                 type="button"
