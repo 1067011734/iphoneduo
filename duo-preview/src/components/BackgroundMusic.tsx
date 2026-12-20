@@ -58,14 +58,15 @@ function BackgroundMusicPlayer({
    * 仅设置初始状态，后续修改此属性不会切换播放状态。
    */
   isOpen?: boolean;
-  /** 是否在页面进入后台时自动暂停。默认 `true`，返回前台后需点击图标从原进度续播。 */
+  /** 默认 `true`。WebView 通知页面隐藏或冻结时暂停，回到前台后点击图标从原进度续播。 */
   pauseOnBackground?: boolean;
   children?: React.ReactNode | ((state: { isPlaying: boolean }) => React.ReactNode);
   style?: React.CSSProperties;
   onError?: (error: unknown) => void;
 }) {
   const audioRef = React.useRef<HTMLAudioElement>(null);
-  const skipAutoplay = React.useRef(!isOpen);
+  // 自动播放只尝试一次。用户关闭或退后台后，只有点击图标才能重新允许播放。
+  const intent = React.useRef<'autoplay' | 'play' | 'pause'>(isOpen ? 'autoplay' : 'pause');
   const onErrorRef = React.useRef(onError);
   const [downloadedUrl, setDownloadedUrl] = React.useState('');
   const [isPlaying, setIsPlaying] = React.useState(false);
@@ -107,72 +108,85 @@ function BackgroundMusicPlayer({
     };
   }, [lazy, src]);
 
-  const requestPlay = React.useCallback((audio: HTMLAudioElement) => {
-    audio.play()?.catch((error: unknown) => {
-      if (audioRef.current !== audio) return;
-
-      setIsPlaying(!audio.paused && !audio.ended);
-      if (error instanceof DOMException && ['NotAllowedError', 'AbortError'].includes(error.name)) {
-        return;
-      }
-      onErrorRef.current?.(error);
-    });
-    setIsPlaying(!audio.paused && !audio.ended);
-  }, []);
-
   const pausePlayback = React.useCallback(() => {
-    // Cancel pending autoplay even when the lazy download is still in progress.
-    skipAutoplay.current = true;
+    // 即使音频还在下载，也要取消本次自动播放。
+    intent.current = 'pause';
     const audio = audioRef.current;
     if (audio && !audio.paused) audio.pause();
     setIsPlaying(false);
   }, []);
 
-  const syncPlayback = React.useCallback(() => {
-    if (pauseOnBackground && document.hidden) {
+  const checkPlayback = React.useCallback(() => {
+    // 有些 WebView 会在切回前台时恢复媒体，需再次核对用户的播放状态。
+    if (intent.current === 'pause' || (pauseOnBackground && document.hidden)) {
       pausePlayback();
-      return;
+      return false;
     }
-    const audio = audioRef.current;
-    if (audio) setIsPlaying(!audio.paused && !audio.ended);
+    return true;
   }, [pauseOnBackground, pausePlayback]);
+
+  const requestPlay = React.useCallback(async (audio: HTMLAudioElement) => {
+    intent.current = 'play';
+    // 下载或定时器完成时，页面可能已经隐藏，visibilitychange 尚未派发。
+    if (!checkPlayback()) return;
+
+    try {
+      await audio.play();
+    } catch (error) {
+      if (audioRef.current !== audio) return;
+      // 旧请求被打断时，不能覆盖用户刚刚发起的新播放。
+      if (audio.paused) pausePlayback();
+      if (error instanceof DOMException && ['NotAllowedError', 'AbortError'].includes(error.name)) {
+        return;
+      }
+      onErrorRef.current?.(error);
+    }
+  }, [checkPlayback, pausePlayback]);
 
   React.useEffect(() => {
     if (!pauseOnBackground) return;
 
-    syncPlayback();
-    document.addEventListener('visibilitychange', syncPlayback);
+    // 弹窗也可能触发 blur，不能据此判断 App 已退到后台。
+    checkPlayback();
+    document.addEventListener('visibilitychange', checkPlayback);
+    document.addEventListener('freeze', pausePlayback);
     window.addEventListener('pagehide', pausePlayback);
+    window.addEventListener('pageshow', checkPlayback);
     return () => {
-      document.removeEventListener('visibilitychange', syncPlayback);
+      document.removeEventListener('visibilitychange', checkPlayback);
+      document.removeEventListener('freeze', pausePlayback);
       window.removeEventListener('pagehide', pausePlayback);
+      window.removeEventListener('pageshow', checkPlayback);
     };
-  }, [pauseOnBackground, pausePlayback, syncPlayback]);
+  }, [pauseOnBackground, pausePlayback, checkPlayback]);
 
   React.useEffect(() => {
     const audio = audioRef.current;
-    if (!mediaUrl || !audio) return;
+    if (!mediaUrl || !audio || intent.current !== 'autoplay') return;
 
-    // Let the control mount first and cancel React Strict Mode's rehearsal attempt.
+    // 延迟到挂载完成后执行，避免 React 严格模式重复尝试。
     const autoplayTimer = window.setTimeout(() => {
-      if (audioRef.current !== audio || skipAutoplay.current) return;
-      skipAutoplay.current = true;
-      requestPlay(audio);
+      if (audioRef.current !== audio || intent.current !== 'autoplay') return;
+      void requestPlay(audio);
     }, 0);
 
-    return () => {
-      window.clearTimeout(autoplayTimer);
-      if (!audio.paused) audio.pause();
-    };
+    return () => window.clearTimeout(autoplayTimer);
   }, [mediaUrl, requestPlay]);
+
+  // 只有卸载播放器才清理音频，动态修改后台暂停策略时保留当前播放。
+  React.useEffect(() => {
+    const audio = audioRef.current;
+    return () => {
+      if (audio && !audio.paused) audio.pause();
+    };
+  }, []);
 
   function togglePlayback() {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (audio.paused) {
-      skipAutoplay.current = true;
-      requestPlay(audio);
+      void requestPlay(audio);
     } else {
       pausePlayback();
     }
@@ -191,10 +205,12 @@ function BackgroundMusicPlayer({
         src={mediaUrl || undefined}
         preload="auto"
         loop
-        onPlay={syncPlayback}
-        onPlaying={syncPlayback}
-        onPause={syncPlayback}
-        onEnded={syncPlayback}
+        onPlay={checkPlayback}
+        onPlaying={({ currentTarget }) => {
+          if (checkPlayback()) setIsPlaying(!currentTarget.paused && !currentTarget.ended);
+        }}
+        onPause={() => setIsPlaying(false)}
+        onEnded={() => setIsPlaying(false)}
         onError={handleError}
       />
       {mediaUrl && (
