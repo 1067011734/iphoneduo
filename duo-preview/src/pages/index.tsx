@@ -8,18 +8,76 @@ import styles from './index.module.css';
 
 const musicUrl = 'https://media.w3.org/2010/07/bunny/04-Death_Becomes_Fur.mp4';
 
-// 示例数据。null 表示空位，portrait 对应本地头像图中的序号。
-const hikers = [
+// 用本地数据演示两位助力好友，其余头像位由页面补齐。
+const friends = [
   { id: 1, nickname: '一二三四五六七八九十', portrait: 0 },
   { id: 2, nickname: '阿澈', portrait: 1 },
-  { id: 3, nickname: '一只松果', portrait: 2 },
-  null,
-  { id: 5, nickname: '风从松岭来', portrait: 4 },
-  { id: 6, nickname: '小鹿', portrait: 5 },
-  null,
-  null,
-  { id: 9, nickname: '去山顶看云海', portrait: 8 },
 ];
+
+function InviteFriends() {
+  const cardRef = useRef<HTMLElement>(null);
+  const [showRules, setShowRules] = useState(false);
+
+  return (
+    <div className={styles.inviteBanner}>
+      <section ref={cardRef} className={styles.inviteCard} aria-labelledby="invite-title">
+        <div className={styles.inviteHeading}>
+          <h2 id="invite-title">邀好友助力</h2>
+          <button
+            type="button"
+            aria-expanded={showRules}
+            aria-controls="invite-rules"
+            onClick={() => setShowRules((value) => !value)}
+          >
+            规则详情
+          </button>
+        </div>
+        <p className={styles.reward}>
+          <span>已有{friends.length}位好友助力</span>
+          <span>得<strong>500积分</strong></span>
+        </p>
+        <Popover
+          boundaryRef={cardRef}
+          offset={4}
+          maxLength={7}
+          autoHide
+          duration={3000}
+          className={styles.nicknameBubble}
+          contentClassName={styles.nicknameText}
+        >
+          <div className={styles.avatars} role="group" aria-label="助力好友">
+            {Array.from({ length: 9 }, (_, index) => {
+              const friend = friends[index];
+              const nickname = friend?.nickname?.trim();
+              const avatar = friend?.portrait == null ? (
+                <span className={styles.defaultAvatar} aria-hidden="true" />
+              ) : (
+                <span
+                  className={styles.portrait}
+                  aria-hidden="true"
+                  style={{ backgroundPositionX: `${friend.portrait * 12.5}%` }}
+                />
+              );
+
+              if (!nickname) {
+                return <div key={`empty-${index}`} aria-hidden="true">{avatar}</div>;
+              }
+              return (
+                <button key={friend.id} type="button" aria-label={nickname} data-popover={nickname}>
+                  {avatar}
+                </button>
+              );
+            })}
+          </div>
+        </Popover>
+        <p className={styles.inviteNote}>好友扫码首次生成年报视为助力，积分将于1月20日发放</p>
+        <p id="invite-rules" className={styles.inviteRules} hidden={!showRules}>
+          每位好友首次生成年报时计入一次助力。点击已助力好友的头像，可查看昵称。
+        </p>
+      </section>
+    </div>
+  );
+}
 
 const sections = {
   route: {
@@ -48,7 +106,6 @@ export default function HomePage() {
   const [section, setSection] = useState<Section>('route');
   const [saved, setSaved] = useState(false);
   const pageRef = useRef<HTMLElement>(null);
-  const routeCardRef = useRef<HTMLElement>(null);
   const [viewport, setViewport] = useState('—');
   const [container, setContainer] = useState('—');
 
@@ -121,8 +178,10 @@ export default function HomePage() {
         </div>
       </header>
 
+      <InviteFriends />
+
       <div className={styles.content}>
-        <article ref={routeCardRef} className={styles.feature}>
+        <article className={styles.feature}>
           <div className={styles.map} aria-hidden="true">
             <div className={styles.contours} />
             <span className={styles.pin} />
@@ -144,36 +203,6 @@ export default function HomePage() {
               </button>
             </div>
           </div>
-          <section className={styles.companions}>
-            <h2>同行山友</h2>
-            <Popover boundaryRef={routeCardRef} offset={4}>
-              <div className={styles.avatars} role="group" aria-label="同行山友">
-                {hikers.map((hiker, index) => {
-                  const nickname = hiker?.nickname?.trim();
-                  const portrait = hiker?.portrait;
-                  const avatar = portrait == null ? (
-                    <span className={styles.defaultAvatar} aria-hidden="true" />
-                  ) : (
-                    <span
-                      className={styles.portrait}
-                      aria-hidden="true"
-                      style={{ backgroundPositionX: `${portrait * 12.5}%` }}
-                    />
-                  );
-
-                  if (!hiker || !nickname) {
-                    return <div key={`empty-${index}`} aria-hidden="true">{avatar}</div>;
-                  }
-
-                  return (
-                    <button key={hiker.id} type="button" aria-label={nickname} data-popover={nickname}>
-                      {avatar}
-                    </button>
-                  );
-                })}
-              </div>
-            </Popover>
-          </section>
         </article>
 
         <section className={styles.details} aria-labelledby="section-title">

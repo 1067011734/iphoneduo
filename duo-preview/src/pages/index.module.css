@@ -190,32 +190,110 @@
 
 .headerTools button:focus-visible,
 .save:focus-visible,
+.inviteHeading button:focus-visible,
 .avatars button:focus-visible,
 .switcher button:focus-visible {
   outline: 2px solid #c65d39;
   outline-offset: 3px;
 }
 
-.companions {
-  padding: 14px 14px 16px;
-  border-top: 1px solid #f7faee24;
-  background: #f7faee0a;
+.inviteBanner {
+  margin: 0 -20px 24px;
+  padding: 20px 22px 16px;
+  background:
+    radial-gradient(ellipse at 95% 5%, #ffe4ba 0%, transparent 20%),
+    radial-gradient(ellipse at 4% 100%, #ffe9d6 0%, #f4dbff 30%, transparent 67%),
+    linear-gradient(155deg, #a5bcff, #707dff 47%, #7ca8ff 80%, #e6daff);
 }
 
-.companions h2 {
-  margin: 0 6px 6px;
-  font-size: 0.875rem;
+.inviteCard {
+  max-width: 420px;
+  margin: auto;
+  padding: 16px;
+  border-radius: 20px;
+  background: #f0f1ff;
+  color: #171821;
+}
+
+.inviteHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inviteHeading h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
   font-weight: 600;
 }
 
-/* 让气泡暂时借用标题行，保留高度，避免只露出半个标题。 */
-.companions:has(.avatars button[aria-describedby]) h2 {
-  opacity: 0;
+.inviteHeading button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: #75778a;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.inviteHeading button::after {
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.inviteHeading button[aria-expanded='true']::after {
+  transform: rotate(135deg);
+}
+
+.reward {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 7px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.reward strong {
+  color: #486bff;
+  font-weight: 500;
+}
+
+.inviteNote {
+  margin: 8px 0 0;
+  color: #80839b;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.inviteRules {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #d6dcfa;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.nicknameBubble {
+  box-shadow: 0 3px 12px rgb(65 76 148 / 14%);
+}
+
+.nicknameText {
+  color: #24242b;
 }
 
 .avatars {
   display: flex;
-  gap: 4px;
+  margin-inline: -3px;
 }
 
 .avatars > * {
@@ -237,30 +315,36 @@
 }
 
 .avatars span {
-  width: 100%;
+  width: calc(100% - 2px);
   max-width: 28px;
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #f7faee33;
 }
 
 .portrait {
-  background: #e0e7db url('../assets/trail-avatars.svg') no-repeat 0 50% / 900% 100%;
+  background: #e7ebff url('../assets/trail-avatars.svg') no-repeat 0 50% / 900% 100%;
 }
 
 .defaultAvatar {
   background:
-    radial-gradient(circle at 50% 36%, #829e90 17%, transparent 19%),
-    radial-gradient(ellipse 29% 24% at 50% 81%, #829e90 94%, transparent 100%),
-    #dce9df;
+    radial-gradient(circle at 50% 40%, #aebeff 15%, transparent 18%),
+    linear-gradient(transparent 72%, #e6ebff 72%),
+    radial-gradient(ellipse 20% 23% at 50% 75%, #aebeff 90%, transparent 100%),
+    #e6ebff;
 }
 
 .avatars button:active span {
   transform: scale(0.94);
 }
 
-.avatars button[aria-describedby] span {
-  box-shadow: 0 0 0 1.5px #deedb8;
+@media (max-width: 359px) {
+  .inviteBanner {
+    padding-inline: 10px;
+  }
+
+  .inviteCard {
+    padding-inline: 12px;
+  }
 }
 
 .details {

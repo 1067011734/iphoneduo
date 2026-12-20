@@ -6,21 +6,40 @@ import styles from './index.module.css';
 const edgeGap = 8;
 
 const defaults = {
-  /** 列表内触发元素的选择器。 */
+  /** 列表内触发元素的选择器，默认匹配带 data-popover 属性的元素。 */
   selector: '[data-popover]',
-  /** 优先展示在上方或下方，空间不足时自动翻转。 */
+  /** 优先方向。默认 top（上方），可设为 bottom（下方），空间不足时自动翻转。 */
   placement: 'top',
-  /** 气泡主体与触发元素的间距，单位 px。 */
+  /** 气泡主体与触发元素的间距，默认 8px。 */
   offset: 8,
   /** 气泡最大宽度（含内边距），默认 104px。超宽昵称单行显示，末尾用省略号。 */
   maxWidth: 104,
-  /** 自动关闭时间，单位毫秒。0 表示不自动关闭。 */
+  /** 列表昵称默认显示前 7 个字，超出追加省略号。0 表示只按宽度省略。 */
+  maxLength: 7,
+  /** 自动隐藏延时，单位毫秒。单独传正数可开启计时，0 表示不定时隐藏。 */
   duration: 0,
-  /** 禁用气泡，保留原点击行为。 */
+  /** 是否禁用气泡，默认 false。禁用后仍会执行原有的点击事件。 */
   disabled: false,
+  /** 是否显示指向触发元素的箭头，默认 true。 */
   showArrow: true,
+  /** 气泡外层容器的附加 CSS 类名，不影响触发元素或头像列表。 */
   className: '',
+  /** 气泡正文的附加 CSS 类名，仅作用于内容区域。 */
+  contentClassName: '',
 };
+
+const segmenter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null;
+
+function shorten(text: string, limit: number) {
+  if (!Number.isInteger(limit) || limit <= 0 || text.length <= limit) return text;
+  // 优先按用户可见字符计数，避免把组合表情截断。旧版 WebView 按 Unicode 码点处理。
+  const chars = segmenter
+    ? Array.from(segmenter.segment(text), part => part.segment)
+    : Array.from(text);
+  return chars.length > limit ? chars.slice(0, limit).join('') + '…' : text;
+}
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(value, max));
@@ -76,19 +95,28 @@ export function Popover({
   placement,
   offset,
   maxWidth,
-  duration = defaults.duration,
+  maxLength = content === undefined ? defaults.maxLength : 0,
+  autoHide,
+  duration = autoHide ? 3000 : defaults.duration,
   disabled = defaults.disabled,
   showArrow = defaults.showArrow,
   className = defaults.className,
   style,
+  contentClassName = defaults.contentClassName,
+  contentStyle,
 }: Partial<typeof defaults> & {
-  /** 列表根节点，需将 onClick 传给实际 DOM。 */
+  /** 列表根节点或单个触发元素，需将 onClick 传给实际 DOM。 */
   children: React.ReactElement;
-  /** 传入时使用单元素模式，直接锚定子元素。 */
+  /** 气泡正文。传入时使用单元素模式，省略时从列表中点击的元素读取 data-popover。 */
   content?: React.ReactNode;
   /** 横向避让的容器，默认使用视口。 */
   boundaryRef?: React.RefObject<Element | null>;
+  /** 是否定时隐藏。true 默认 3 秒，false 强制关闭计时。省略时沿用 duration 配置。 */
+  autoHide?: boolean;
+  /** 气泡外层的行内样式，可设置背景、圆角、内边距和阴影。宽度上限请用 maxWidth。 */
   style?: React.CSSProperties;
+  /** 气泡正文的行内样式，可设置文字颜色、字号、字重和行高。 */
+  contentStyle?: React.CSSProperties;
 }) {
   const child = React.Children.only(children);
   const id = React.useId();
@@ -151,7 +179,7 @@ export function Popover({
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
     observer?.observe(trigger);
     if (delegated) observer?.observe(root);
-    observer?.observe(bubble);
+    observer?.observe(bubble, { box: 'border-box' });
     if (boundary) observer?.observe(boundary);
 
     // 列表增删或重排时，头像可能只移动位置而不改变尺寸。
@@ -193,10 +221,13 @@ export function Popover({
   }, [active, delegated, open, id, boundaryRef, placement, offset, maxWidth]);
 
   React.useEffect(() => {
-    if (!open || duration <= 0) return;
-    const timer = window.setTimeout(() => setActive(null), duration);
+    if (!open || autoHide === false || !Number.isFinite(duration) || duration <= 0) return;
+    const timer = window.setTimeout(() => {
+      // 切换头像后，旧计时器只能关闭它对应的气泡。
+      setActive((current) => (current === active ? null : current));
+    }, duration);
     return () => window.clearTimeout(timer);
-  }, [open, active?.trigger, duration]);
+  }, [open, active, autoHide, duration]);
 
   const control = React.cloneElement(child, { onClick: handleClick });
 
@@ -204,8 +235,16 @@ export function Popover({
     <>
       {control}
       {open && createPortal(
-        <div id={id} ref={bubbleRef} role="tooltip" className={`${styles.bubble} ${className}`} style={style}>
-          <div className={styles.content}>{message}</div>
+        <div
+          id={id}
+          ref={bubbleRef}
+          role="tooltip"
+          className={`${styles.bubble} ${className}`.trim()}
+          style={style}
+        >
+          <div className={`${styles.content} ${contentClassName}`.trim()} style={contentStyle}>
+            {typeof message === 'string' ? shorten(message, maxLength) : message}
+          </div>
           {showArrow && <span className={styles.arrow} data-arrow="" aria-hidden="true" />}
         </div>,
         document.body,
