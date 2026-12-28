@@ -45,6 +45,17 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(value, max));
 }
 
+function getEffectiveZoom(element: Element) {
+  if (element.currentCSSZoom) return element.currentCSSZoom;
+
+  // 旧版 WebView 没有 currentCSSZoom，逐层累乘自身和祖先的 zoom。
+  let zoom = 1;
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    zoom *= parseFloat(getComputedStyle(node).zoom) || 1;
+  }
+  return zoom;
+}
+
 function positionPopover(
   trigger: Element,
   bubble: HTMLElement,
@@ -53,33 +64,36 @@ function positionPopover(
   offset = defaults.offset,
   maxWidth = defaults.maxWidth,
 ) {
-  // 触发元素和气泡都使用视口坐标，包含祖先元素的缩放效果。
+  // DOMRect 已包含缩放。用视口坐标避让边界，写回 CSS 时只换算气泡所在层的 zoom。
+  const zoom = getEffectiveZoom(bubble);
+  const margin = edgeGap * zoom;
+  const gap = offset * zoom;
   const target = trigger.getBoundingClientRect();
   const bounds = boundary?.getBoundingClientRect();
   const viewport = window.visualViewport;
   const x = viewport?.offsetLeft ?? 0;
   const y = viewport?.offsetTop ?? 0;
   const right = x + (viewport?.width ?? document.documentElement.clientWidth);
-  const bottom = y + (viewport?.height ?? window.innerHeight) - edgeGap;
-  const leftLimit = Math.max(x, bounds?.left ?? x) + edgeGap;
-  const rightLimit = Math.min(right, bounds?.right ?? right) - edgeGap;
+  const bottom = y + (viewport?.height ?? window.innerHeight) - margin;
+  const leftLimit = Math.max(x, bounds?.left ?? x) + margin;
+  const rightLimit = Math.min(right, bounds?.right ?? right) - margin;
 
-  bubble.style.maxWidth = Math.max(0, Math.min(maxWidth, rightLimit - leftLimit)) + 'px';
+  bubble.style.maxWidth = Math.max(0, Math.min(maxWidth, (rightLimit - leftLimit) / zoom)) + 'px';
   const { width, height } = bubble.getBoundingClientRect();
   const center = target.left + target.width / 2;
   // 气泡以头像为中心，越界时只移动气泡，箭头仍对准头像。
   const left = clamp(center - width / 2, leftLimit, rightLimit - width);
-  const above = target.top - offset - (y + edgeGap);
-  const below = bottom - target.bottom - offset;
+  const above = target.top - gap - (y + margin);
+  const below = bottom - target.bottom - gap;
   const useTop = placement !== 'bottom'
     ? above >= height || above >= below
     : below < height && above > below;
-  const top = useTop ? target.top - offset - height : target.bottom + offset;
+  const top = useTop ? target.top - gap - height : target.bottom + gap;
 
   bubble.dataset.placement = useTop ? 'top' : 'bottom';
-  bubble.style.left = left + 'px';
-  bubble.style.top = clamp(top, y + edgeGap, bottom - height) + 'px';
-  bubble.style.setProperty('--arrow-x', clamp(center - left, 6, width - 6) + 'px');
+  bubble.style.left = left / zoom + 'px';
+  bubble.style.top = clamp(top, y + margin, bottom - height) / zoom + 'px';
+  bubble.style.setProperty('--arrow-x', clamp((center - left) / zoom, 6, width / zoom - 6) + 'px');
 }
 
 /**
@@ -191,6 +205,12 @@ export function Popover({
     }) : null;
     mutations?.observe(root, { childList: true, subtree: true, attributeFilter: ['data-popover'] });
 
+    // 仅改变 zoom 时，头像的布局尺寸可能不变，ResizeObserver 不一定触发。
+    const zoomObserver = new MutationObserver(update);
+    for (let node: Element | null = trigger; node; node = node.parentElement) {
+      zoomObserver.observe(node, { attributeFilter: ['class', 'style'] });
+    }
+
     // 列表内部的切换交给 handleClick，点击外部才关闭。
     document.addEventListener('pointerdown', closeOutside, true);
     document.addEventListener('click', closeOutside, true);
@@ -205,6 +225,7 @@ export function Popover({
     return () => {
       observer?.disconnect();
       mutations?.disconnect();
+      zoomObserver.disconnect();
       if (description === null) trigger.removeAttribute('aria-describedby');
       else trigger.setAttribute('aria-describedby', description);
       document.removeEventListener('pointerdown', closeOutside, true);
